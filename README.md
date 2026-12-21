@@ -44,6 +44,26 @@ Run the following commands from the project directory.
 python scripts/download_dataset.py
 ```
 
+**2. Extract the downloaded archives manually:**
+
+Extract the `.tar.gz` files into `datasets/raw/` using 7-Zip or another archive manager.
+
+Each extracted folder (`nsynth-train`, `nsynth-valid`, `nsynth-test`) should contain an `audio/` directory and an `examples.json` file.
+
+**3. Filter and organize the recordings:**
+
+```bash
+python scripts/prepare_dataset.py
+```
+
+**4. Verify the prepared dataset:**
+
+```bash
+python scripts/verify_dataset.py
+```
+
+The original NSynth dataset is large and requires significant disk space.
+
 **2. Filter and organize the recordings:**
 
 ```bash

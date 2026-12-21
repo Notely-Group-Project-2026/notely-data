@@ -2,6 +2,7 @@ datasets/raw/
 datasets/processed/
 *.tar.gz
 *.wav
+!samples/*.wav
 *.zip
 *.pyc
 __pycache__/

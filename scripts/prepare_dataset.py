@@ -1,45 +1,48 @@
 import json
-import tarfile
 import shutil
 import csv
 from pathlib import Path
 
 for split in ["train", "valid", "test"]:
-    archive = f"datasets/raw/nsynth-{split}.jsonwav.tar.gz"
+    source = Path(f"datasets/raw/nsynth-{split}")
     output = Path(f"datasets/processed/{split}")
+
     output.mkdir(parents=True, exist_ok=True)
+
+    with open(source / "examples.json", encoding="utf-8") as f:
+        examples = json.load(f)
 
     rows = []
 
-    with tarfile.open(archive, "r:gz") as tar:
-        files = {f.name: f for f in tar.getmembers() if f.isfile()}
-        json_path = next(n for n in files if n.endswith("/examples.json"))
-        root = json_path.rsplit("/", 1)[0]
+    selected = {
+        name: info["pitch"]
+        for name, info in examples.items()
+        if info["instrument_family_str"] == "keyboard"
+        and info["instrument_source_str"] == "acoustic"
+    }
 
-        examples = json.load(tar.extractfile(files[json_path]))
+    print(f"\n{split}: wybrano {len(selected)} nagrań", flush=True)
 
-        for name, info in examples.items():
-            if info["instrument_family_str"] != "keyboard":
-                continue
+    for name, pitch in selected.items():
+        wav = source / "audio" / f"{name}.wav"
+        target = output / str(pitch) / f"{name}.wav"
 
-            if info["instrument_source_str"] != "acoustic":
-                continue
+        if not wav.exists():
+            raise FileNotFoundError(f"Brakuje pliku: {wav}")
 
-            pitch = info["pitch"]
-            source = f"{root}/audio/{name}.wav"
-            target = output / str(pitch) / f"{name}.wav"
+        target.parent.mkdir(parents=True, exist_ok=True)
 
-            target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists() or target.stat().st_size != wav.stat().st_size:
+            shutil.copy2(wav, target)
 
-            with tar.extractfile(files[source]) as src:
-                with open(target, "wb") as dst:
-                    shutil.copyfileobj(src, dst)
+        rows.append([name, pitch, str(target.relative_to(output))])
 
-            rows.append([name, pitch, str(target.relative_to(output))])
+        if len(rows) % 500 == 0:
+            print(f"{split}: {len(rows)}/{len(selected)}", flush=True)
 
-    with open(output / "metadata.csv", "w", newline="") as f:
+    with open(output / "metadata.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["name", "pitch", "path"])
         writer.writerows(rows)
 
-    print(split, len(rows))
+    print(f"{split}: gotowe, {len(rows)} nagrań", flush=True)
