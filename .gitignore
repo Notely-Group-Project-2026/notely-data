@@ -1,5 +1,8 @@
 datasets/raw/
 datasets/processed/
+datasets/sequences/
+!datasets/sequence_sample/
+!datasets/sequence_sample/**/*.wav
 *.tar.gz
 *.wav
 !datasets/sample/**/*.wav

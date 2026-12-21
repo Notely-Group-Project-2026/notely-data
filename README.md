@@ -1,94 +1,91 @@
-# NSynth Dataset v1
+# NSynth Dataset V2
 
-Dataset preparation for acoustic keyboard pitch classification using NSynth.
+Dataset preparation for acoustic keyboard pitch sequence recognition using NSynth.
 
 ## Dataset
 
-The dataset contains recordings of acoustic keyboard instruments, grouped by MIDI pitch.
+The dataset contains recordings of three consecutive acoustic keyboard notes, created by concatenating individual recordings from Dataset V1.
 
-The original NSynth dataset is divided into three sets:
+The dataset is divided into three sets:
 - `train` – training data
 - `valid` – validation data
 - `test` – testing data
+
+Each sequence contains three notes played one after another, with their corresponding MIDI pitches stored in metadata.
 
 ## Download
 
 Prepared dataset:
 
-[Download from Google Drive] https://drive.google.com/drive/folders/1q9taU0nIc7QQn0wVAuYFJ37svGmvgAwa?usp=drive_link
+[Download from Google Drive]https://drive.google.com/drive/folders/1T6qKa7ddseyGN1MRkCARcCcmzqqM4-Vr?usp=drive_link
 
-## Filtering
+## Sequence Generation
 
-Recordings are selected using two conditions:
+Sequences are generated using recordings from Dataset V1, filtered by:
 
 ```python
 instrument_family_str == "keyboard"
 instrument_source_str == "acoustic"
 ```
 
-Selected WAV files are saved in folders named by MIDI pitch.
+For each sequence:
+- Three recordings are randomly selected.
+- Recordings are concatenated into a single WAV file.
+- The MIDI pitches are saved in the order of the notes.
+- Each split uses recordings only from its corresponding V1 split.
+
+Notes may have the same MIDI pitch, but the selected source recordings are different.
 
 ## Requirements
 
 Python 3.9+.
 
-No additional Python packages are required.
+Required Python packages:
+
+```bash
+pip install numpy soundfile
+```
 
 ## Usage
 
 Run the following commands from the project directory.
 
-**1. Download the original NSynth dataset:**
+**1. Prepare Dataset V1:**
 
-```bash
-python scripts/download_dataset.py
+Download or generate Dataset V1 using `scripts/prepare_dataset.py`.
+
+The following directories must exist:
+
+```text
+datasets/processed/
+├── train/
+├── valid/
+└── test/
 ```
 
-**2. Extract the downloaded archives manually:**
-
-Extract the `.tar.gz` files into `datasets/raw/` using 7-Zip or another archive manager.
-
-Each extracted folder (`nsynth-train`, `nsynth-valid`, `nsynth-test`) should contain an `audio/` directory and an `examples.json` file.
-
-**3. Filter and organize the recordings:**
+**2. Generate sequences:**
 
 ```bash
-python scripts/prepare_dataset.py
+python scripts/create_sequences.py
 ```
 
-**4. Verify the prepared dataset:**
-
-```bash
-python scripts/verify_dataset.py
-```
-
-The original NSynth dataset is large and requires significant disk space.
-
-**2. Filter and organize the recordings:**
-
-```bash
-python scripts/prepare_dataset.py
-```
-
-**3. Verify the prepared dataset:**
-
-```bash
-python scripts/verify_dataset.py
-```
-
-The original NSynth dataset is large and requires significant disk space.
+The script generates WAV files containing three consecutive notes and saves their MIDI pitches in `metadata.csv`.
 
 ## Project Structure
 
 ```text
-nsynth-dataset-v1/
+notely-data/
 ├── scripts/
 │   ├── download_dataset.py
 │   ├── prepare_dataset.py
-│   └── verify_dataset.py
+│   ├── verify_dataset.py
+│   ├── create_sample.py
+│   └── create_sequences.py
 ├── datasets/
 │   ├── raw/
-│   └── processed/
+│   ├── processed/
+│   ├── sample/
+│   └── sequences/
 ├── docs/
 │   └── sources.md
 ├── README.md
@@ -100,27 +97,32 @@ nsynth-dataset-v1/
 After processing, the dataset is organized as follows:
 
 ```text
-datasets/processed/
+datasets/sequences/
 ├── train/
-│   ├── 60/
-│   │   └── example.wav
-│   ├── 61/
-│   │   └── example.wav
+│   ├── sequence_0001.wav
+│   ├── sequence_0002.wav
 │   └── metadata.csv
 ├── valid/
-│   ├── <pitch>/
-│   │   └── example.wav
+│   ├── sequence_0001.wav
 │   └── metadata.csv
 └── test/
-    ├── <pitch>/
-    │   └── example.wav
+    ├── sequence_0001.wav
     └── metadata.csv
 ```
 
 Each `metadata.csv` contains:
-- `name` – recording name
-- `pitch` – MIDI pitch
-- `path` – relative path to the WAV file
+- `name` – sequence name
+- `pitch1` – MIDI pitch of the first note
+- `pitch2` – MIDI pitch of the second note
+- `pitch3` – MIDI pitch of the third note
+
+Example:
+
+```csv
+name,pitch1,pitch2,pitch3
+sequence_0001,60,64,67
+sequence_0002,72,72,65
+```
 
 ## GitHub
 
@@ -128,7 +130,7 @@ The Python scripts and documentation are stored on GitHub.
 
 Large audio files and original NSynth archives are excluded using `.gitignore`.
 
-Development takes place on the `feature/dataset-v1` branch, with changes merged into `dev` through a Pull Request.
+Development takes place on the `feature/dataset-v2` branch, with changes merged into `dev` through a Pull Request.
 
 ## Sources
 
